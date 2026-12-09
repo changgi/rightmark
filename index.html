@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rightmark — 이 기록, 실어도 되는가</title>
+<meta name="description" content="소장처·식별자·취득 경로·권리 상태·인용 조건을 한 표로 넣으면 공개 가능·조건부·문의·보류로 나누고, 소장처별 게재 허락 문의 목록을 만듭니다. 대장은 브라우저를 떠나지 않습니다.">
+<link rel="canonical" href="https://changgi.github.io/rightmark/">
+<meta name="theme-color" content="#f5f2e9">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Rightmark">
+<meta property="og:title" content="이 기록, 실어도 되는가">
+<meta property="og:description" content="권리 불명·출처 단절·조건 누락·근거 없는 관계를 세어 소장처별 게재 허락 문의 목록을 만듭니다. 대장은 전송되지 않습니다.">
+<meta property="og:url" content="https://changgi.github.io/rightmark/">
+<meta property="og:image" content="https://changgi.github.io/rightmark/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Rightmark 화면 — 자료별 권리 판정과 소장처별 문의 목록">
+<meta property="og:locale" content="ko_KR">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Rightmark — 이 기록, 실어도 되는가">
+<meta name="twitter:description" content="출처와 권리 대장에서 공개할 것과 물어볼 것을 나눕니다. 브라우저 안에서만.">
+<meta name="twitter:image" content="https://changgi.github.io/rightmark/og.png">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="assets/app.css" as="style">
+<link rel="stylesheet" href="assets/app.css">
+<script src="i18n.js" data-base="ko" data-slot=".topbar__inner" data-ink="dark" defer></script>
+<style>
+  :focus-visible { outline: 2px solid #a13f26; outline-offset: 2px; }
+  a, button, input, select, textarea, summary, [role="button"] { touch-action: manipulation; }
+  html { overflow-x: clip; }
+</style>
+<script id="lang-boot">
+/* 언어를 첫 페인트 전에 정한다 — ?lang → localStorage → 시간대·브라우저 언어. */
+(function () {
+  try {
+    var p = new URLSearchParams(location.search).get('lang');
+    var s = null;
+    try { s = localStorage.getItem('i18n-lang'); } catch (e) {}
+    var l = (p === 'en' || p === 'ko') ? p : (s === 'en' || s === 'ko') ? s :
+      ((Intl.DateTimeFormat().resolvedOptions().timeZone === 'Asia/Seoul' ||
+        String(navigator.language || '').toLowerCase().indexOf('ko') === 0) ? 'ko' : 'en');
+    document.documentElement.lang = l;
+    document.documentElement.setAttribute('data-lang', l);
+    document.documentElement.setAttribute('data-i18n-source', (p === 'en' || p === 'ko') ? 'url' : (s ? 'stored' : 'auto'));
+  } catch (e) {}
+})();
+</script>
+</head>
+<body>
+
+<a class="skip" href="#input">대장 넣기로 바로 가기</a>
+
+<header class="topbar">
+  <div class="wrap topbar__inner">
+    <a class="brand" href="./" aria-label="Rightmark 홈">
+      <span class="brand__mark" aria-hidden="true">RM</span>
+      <span class="brand__name"><b>Rightmark</b><span>게재 권리·출처 대장 점검</span></span>
+    </a>
+    <nav class="topnav" aria-label="주요 섹션">
+      <a href="#input">대장</a>
+      <a href="#scorecard">점수</a>
+      <a href="#verdicts">판정</a>
+      <a href="#relations">관계</a>
+      <a href="#inquiry">문의</a>
+      <a href="#report">보고서</a>
+      <a href="#method">규칙</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="wrap hero__grid">
+    <div>
+      <p class="eyebrow">Rights and provenance, counted</p>
+      <h1 id="hero-title">이 기록,<br>실어도 되는가</h1>
+      <p class="lede">책과 전시에 넣을 자료를 한 줄씩 적어 두면, 권리 상태가 적히지 않은 것, 출처가 끊긴 것, 인용 조건이 빠진 것, 근거 없이 이어 붙인 관계를 찾습니다. 그리고 소장처별로 무엇을 물어야 하는지 허락 문의 목록으로 묶습니다.</p>
+      <div class="cta-row">
+        <button class="btn" id="sample-busy" type="button">바로 점검하기</button>
+        <a class="btn ghost" href="#input">내 대장 넣기</a>
+        <a class="btn ghost" href="#method">판정 규칙</a>
+      </div>
+      <ul class="proof">
+        <li><b>8</b><span>신호</span></li>
+        <li><b>100</b><span>점 만점</span></li>
+        <li><b>0</b><span>전송</span></li>
+        <li><b>0</b><span>설치</span></li>
+      </ul>
+    </div>
+
+    <div class="specimen" aria-label="표본 대장 점검 요약">
+      <div class="specimen__head">
+        <b>표본 · 한강 강배 발굴 대장</b>
+        <span>14건 · 관계 8</span>
+      </div>
+      <div class="specimen__body">
+        <div class="specimen__best">
+          <span class="grade">F</span>
+          <span class="specimen__num">53.2</span>
+          <span class="specimen__unit">/ 100<br>확인할 자리 8곳</span>
+        </div>
+        <ul class="axis-mini" aria-label="여덟 신호">
+          <li data-on="0"><i></i>권리</li>
+          <li data-on="0"><i></i>식별</li>
+          <li data-on="0"><i></i>출처</li>
+          <li data-on="0"><i></i>조건</li>
+          <li data-on="0"><i></i>취득</li>
+          <li data-on="0"><i></i>근거</li>
+          <li data-on="0"><i></i>중복</li>
+          <li data-on="0"><i></i>관계</li>
+        </ul>
+        <table class="mini">
+          <thead><tr><th>확인할 자리</th><th>값</th></tr></thead>
+          <tbody>
+            <tr><td>권리 상태가 불명</td><td>2건</td></tr>
+            <tr><td>끊긴 관계</td><td>1건</td></tr>
+            <tr><td>근거 없는 관계</td><td>1건</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="specimen__foot"><span>공개 <b>6</b></span><span>문의 <b>4</b></span><span>보류 <b>3</b></span></div>
+    </div>
+  </div>
+</section>
+
+<section id="input" class="sec" aria-labelledby="input-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">01 — 대장</p>
+      <h2 id="input-title">자료 대장을 그대로 넣으세요</h2>
+      <p class="sec__lede">한 줄에 한 자료입니다. 소장처와 권리 상태가 있으면 나머지 열은 비어 있어도 됩니다 — 비어 있는 자리가 곧 확인할 자리입니다. 관계 목록은 넣고 싶을 때만 넣습니다. 대장은 저장되지도 전송되지도 않습니다.</p>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>자료 대장</h3>
+        <span class="panel__note" id="input-status">—</span>
+      </div>
+      <div class="toolbar">
+        <label class="file"><input type="file" id="file-input" accept=".csv,.tsv,.txt,text/csv,text/plain"><span>대장 파일 고르기</span></label>
+        <button class="btn small ghost" id="sample-busy-2" type="button">표본 — 물어볼 것이 많은 대장</button>
+        <button class="btn small ghost" id="sample-clean" type="button">표본 — 정리된 대장</button>
+        <div class="toolbar__right">
+          <button class="btn small" id="run-btn" type="button">점검하기</button>
+          <button class="btn small ghost" id="clear-btn" type="button">비우기</button>
+        </div>
+      </div>
+      <label class="visually-hidden" for="doc-text">자료 대장</label>
+      <textarea id="doc-text" cols="120" rows="12" spellcheck="false"></textarea>
+      <p class="hint" id="input-hint">머리글 <code>번호,소장처,식별자,제목,취득일,취득경로,권리,인용조건,신뢰도</code> — 붙여넣은 대장은 보내지 않고 이 화면에서만 셉니다.</p>
+    </div>
+
+    <details class="panel rel-panel">
+      <summary><span>관계 목록 — 이어 붙인 관계의 근거를 확인합니다 (선택)</span></summary>
+      <p class="hint">자료를 잇는 관계를 <code>시작,끝,근거</code>로 적습니다. 대장에 없는 번호를 가리키거나 근거가 비어 있으면 따로 표시합니다.</p>
+      <label class="visually-hidden" for="rel-text">관계 목록</label>
+      <textarea id="rel-text" cols="120" rows="6" spellcheck="false"></textarea>
+    </details>
+  </div>
+</section>
+
+<section id="scorecard" class="sec sec--alt" aria-labelledby="score-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">02 — 점수</p>
+      <h2 id="score-title">무엇을 먼저 확인할까</h2>
+      <p class="sec__lede">점수는 여덟 신호의 합입니다. 점수와 별도로, 이 도구가 판정하지 못하는 것(권리자의 실제 허락, 공표되지 않은 계약 조건)을 항상 함께 적습니다.</p>
+    </div>
+
+    <div class="score-grid">
+      <div class="panel score-panel">
+        <div class="panel__head"><h3>대장 점수</h3><span class="panel__note" id="score-note">—</span></div>
+        <div class="score-big">
+          <span class="grade grade--lg" id="grade">—</span>
+          <span class="score-num" id="score">—</span>
+          <span class="score-unit">/ 100</span>
+        </div>
+        <div class="gate" id="gate">—</div>
+        <ul class="counts">
+          <li><b id="c-high">0</b><span>높음</span></li>
+          <li><b id="c-med">0</b><span>보통</span></li>
+          <li><b id="c-low">0</b><span>낮음</span></li>
+        </ul>
+      </div>
+
+      <div class="panel">
+        <div class="panel__head"><h3>여덟 신호</h3><span class="panel__note" id="signals-note">—</span></div>
+        <div class="axes" id="signal-bars"></div>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="panel__head">
+        <h3>발견한 것</h3>
+        <div class="segmented" role="group" aria-label="심각도 필터">
+          <button class="seg" data-sev="all" aria-pressed="true" type="button">전체</button>
+          <button class="seg" data-sev="high" aria-pressed="false" type="button">높음</button>
+          <button class="seg" data-sev="med" aria-pressed="false" type="button">보통</button>
+          <button class="seg" data-sev="low" aria-pressed="false" type="button">낮음</button>
+        </div>
+      </div>
+      <ul class="findings" id="findings" aria-live="polite"></ul>
+    </div>
+  </div>
+</section>
+
+<section id="verdicts" class="sec" aria-labelledby="verdict-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">03 — 판정</p>
+      <h2 id="verdict-title">실을 것, 조건을 붙일 것, 물어볼 것</h2>
+      <p class="sec__lede">권리 상태와 신뢰도로 네 가지로 나눕니다. 공개 가능이어도 출처 표기 조건은 남습니다. 판정은 이 도구의 규칙이며, 실제 허락은 권리자의 몫입니다.</p>
+    </div>
+    <ul class="vc-kpis rm-kpis">
+      <li><b id="v-clear">0</b><span>공개 가능</span></li>
+      <li><b id="v-cond">0</b><span>조건부</span></li>
+      <li><b id="v-inquire">0</b><span>문의 필요</span></li>
+      <li><b id="v-hold">0</b><span>보류</span></li>
+    </ul>
+    <div class="table-scroll">
+      <table class="grid" id="items-table">
+        <thead><tr><th>번호</th><th>소장처</th><th>제목</th><th>권리</th><th>판정</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="relations" class="sec sec--alt" aria-labelledby="rel-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">04 — 관계</p>
+      <h2 id="rel-title">이어 붙인 관계에 근거가 있나</h2>
+      <p class="sec__lede">대장에 없는 번호를 가리키는 관계는 끊긴 관계입니다. 번호는 맞아도 근거가 비어 있으면 확인할 관계로 남깁니다.</p>
+    </div>
+    <div class="panel">
+      <div class="panel__head"><h3>관계 목록</h3><span class="panel__note" id="rel-note">—</span></div>
+      <div class="table-scroll">
+        <table class="grid" id="rel-table">
+          <thead><tr><th>시작</th><th>끝</th><th>근거</th><th>상태</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="inquiry" class="sec" aria-labelledby="inquiry-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">05 — 문의</p>
+      <h2 id="inquiry-title">소장처별로 무엇을 물을까</h2>
+      <p class="sec__lede">문의가 필요한 자료를 소장처별로 묶었습니다. 한 곳에 한 번 보내면 되도록, 물어야 할 항목을 함께 적습니다.</p>
+    </div>
+    <div class="fixes" id="inquiry-cards"></div>
+    <div class="panel">
+      <div class="panel__head"><h3>남은 확인 목록</h3><span class="panel__note" id="fix-note">—</span></div>
+      <ol class="report" id="fix-list"></ol>
+    </div>
+  </div>
+</section>
+
+<section id="report" class="sec sec--alt" aria-labelledby="report-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">06 — 보고서</p>
+      <h2 id="report-title">숫자에 조건을 붙여</h2>
+      <p class="sec__lede">문장마다 그 숫자가 나온 조건(대장 건수·판정 규칙)을 함께 적습니다. 이 보고서는 권리를 판정하지 않고, 확인할 자리와 근거만 남깁니다.</p>
+    </div>
+    <div class="panel">
+      <ol class="report" id="report-body"></ol>
+      <div class="toolbar">
+        <button class="btn small ghost" id="copy-report" type="button">문장 복사</button>
+        <button class="btn small ghost" id="export-md" type="button">Markdown 저장</button>
+        <button class="btn small ghost" id="export-csv" type="button">CSV 저장</button>
+        <button class="btn small ghost" id="print-report" type="button">인쇄 · PDF</button>
+      </div>
+      <p class="hint" id="report-status" aria-live="polite"></p>
+    </div>
+  </div>
+</section>
+
+<section id="method" class="sec" aria-labelledby="method-title">
+  <div class="wrap">
+    <div class="sec__head">
+      <p class="sec__num">07 — 규칙</p>
+      <h2 id="method-title">무엇을 세고, 무엇은 세지 않는가</h2>
+    </div>
+
+    <div class="method">
+      <div class="mcard">
+        <span class="mnum">RULE 1</span>
+        <h3>대장에 적힌 것만 셈</h3>
+        <p>권리 상태가 비었거나 불명인 자료, 식별자가 없는 자료, 소장처나 취득 경로가 빠진 자료, 퍼블릭도메인이 아닌데 인용 조건이 없는 자료, 취득일이 없거나 미래인 자료, 신뢰도가 부분인 자료, 같은 식별자·같은 제목의 중복, 대장에 없는 번호를 가리키거나 근거가 빈 관계를 셉니다. 권리자가 실제로 허락했는지는 판정하지 않습니다.</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 2</span>
+        <h3>네 가지 판정</h3>
+        <p>퍼블릭도메인은 공개 가능, 공공누리 같은 공개 라이선스는 조건부, 협약·허락 필요는 문의, 권리 불명이거나 신뢰도가 부분이면 보류입니다. 공개 가능·조건부에도 출처 표기 조건이 있으면 보고서에 남깁니다. 판정 기준은 이 도구의 것이며 기관의 권리 처리 규정을 대신하지 않습니다.</p>
+      </div>
+      <div class="mcard">
+        <span class="mnum">RULE 3</span>
+        <h3>대장은 남지 않는다</h3>
+        <p>대장과 관계 목록은 브라우저 안에서만 읽고, 점검이 끝나면 아무것도 저장하지 않습니다. 내려받는 보고서·CSV는 사용자가 직접 저장할 때만 만들어집니다. 표본은 공개 자료를 바탕으로 한 가상 대장입니다.</p>
+      </div>
+    </div>
+
+    <div class="note">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1d3b34" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      <p>자료가 3건보다 적으면 점수를 40 이하로 제한합니다. 판정은 권리 상태 열의 표기를 기준으로 하므로, 같은 뜻이라도 기관마다 다른 표기는 먼저 맞춰 주세요. 붙여넣은 대장은 전송되지 않습니다.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div class="foot-brand">
+        <strong>Rightmark</strong>
+        <p>자료 대장에서 공개할 것과 물어볼 것을 나누고, 소장처별 게재 허락 문의 목록과 점검 조서를 만드는 정적 페이지입니다. 대장을 고치거나 어디로 보내지 않습니다.</p>
+      </div>
+      <nav class="foot-links" aria-label="바닥글 링크">
+        <a href="https://github.com/changgi/rightmark">GitHub 저장소</a>
+        <a href="https://github.com/changgi/rightmark/blob/main/README.md">사용 안내</a>
+        <a href="https://github.com/changgi/rightmark/blob/main/LICENSE">MIT 라이선스</a>
+        <a href="#method">판정 규칙</a>
+        <a href="https://changgi.archives.ai.kr/">만든 사람</a>
+      </nav>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 송창기 · MIT License · 개인정보 처리 없음(no server)</span>
+      <span>버전 <code>v1.0.0</code> · 외부 CDN 0 · 정적 페이지</span>
+    </div>
+  </div>
+</footer>
+
+<noscript>
+  <p style="padding:16px;background:#f8e7dd;color:#6f2f10">이 도구는 브라우저에서 대장을 셉니다. JavaScript를 켜 주세요.</p>
+</noscript>
+
+<script type="module" src="assets/app.js?v=20261209a"></script>
+</body>
+</html>
